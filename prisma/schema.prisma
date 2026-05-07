@@ -48,9 +48,10 @@ model User {
   password      String?   // Hashed password for Credentials provider
   role          String    @default("user") // "user" | "admin"
   is_approved   Boolean   @default(false)  // Approval logic replacement
-  
-  accounts      Account[]
-  sessions      Session[]
+
+  accounts              Account[]
+  sessions              Session[]
+  assessorAssignments   AssessorAssignment[]
 }
 
 model VerificationToken {
@@ -83,4 +84,39 @@ model Scenario {
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  invitations         Invitation[]
+  assessorAssignments AssessorAssignment[]
+}
+
+model Invitation {
+  id        String   @id @default(cuid())
+  projectId String
+  email     String
+  role      String   @default("assessee") // "assessor" | "assessee"
+  status    String   @default("pending")  // "pending" | "accepted" | "declined"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id])
+}
+
+model AssessorAssignment {
+  id         String   @id @default(cuid())
+  projectId  String
+  assessorId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project  Project @relation(fields: [projectId], references: [id])
+  assessor User    @relation(fields: [assessorId], references: [id])
+
+  @@unique([projectId, assessorId])
 }
