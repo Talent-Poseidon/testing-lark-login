@@ -13,19 +13,20 @@ export const authConfig = {
       
       const isOnDashboard = nextUrl.pathname.startsWith("/dashboard");
       const isOnAdmin = nextUrl.pathname.startsWith("/admin");
+      const isOnProjectManagement = nextUrl.pathname.startsWith("/project-management");
       const isOnPending = nextUrl.pathname.startsWith("/auth/pending-approval");
-      
+
       // If logged in but not approved
       if (isLoggedIn && !isApproved) {
         // Allow access to pending page
         if (isOnPending) return true;
-        
+
         // Redirect all other pages to pending approval
         // This ensures strict blocking of dashboard, admin, and other pages for unapproved users
-        return Response.redirect(new URL("/auth/pending-approval", nextUrl)); 
+        return Response.redirect(new URL("/auth/pending-approval", nextUrl));
       }
 
-      if (isOnDashboard || isOnAdmin) {
+      if (isOnDashboard || isOnAdmin || isOnProjectManagement) {
         if (isLoggedIn) return true;
         return false; // Redirect unauthenticated users to login page
       } else if (isLoggedIn) {

@@ -91,7 +91,30 @@ async function main() {
     },
   });
 
-  console.log({ originalAdmin, testAdmin, testUser, seedKamus, seedStandar, seedScenario });
+  // Seed Project for E2E tests
+  const seedProject = await prisma.project.upsert({
+    where: { id: 'seed-project-1' },
+    update: {},
+    create: {
+      id: 'seed-project-1',
+      name: 'Seed Project',
+    },
+  });
+
+  // Seed Invitation for E2E tests
+  const seedInvitation = await prisma.invitation.upsert({
+    where: { id: 'seed-invitation-1' },
+    update: {},
+    create: {
+      id: 'seed-invitation-1',
+      projectId: 'seed-project-1',
+      email: 'invitee@example.com',
+      role: 'assessee',
+      status: 'pending',
+    },
+  });
+
+  console.log({ originalAdmin, testAdmin, testUser, seedKamus, seedStandar, seedScenario, seedProject, seedInvitation });
 }
 
 main()

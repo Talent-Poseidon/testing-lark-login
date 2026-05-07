@@ -96,7 +96,7 @@ export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Skip logging for static/internal routes
-  const isProtectedRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
+  const isProtectedRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/project-management");
   const isAuthRoute = pathname.startsWith("/auth");
 
   if (!isProtectedRoute && !isAuthRoute) {
@@ -113,6 +113,7 @@ export async function proxy(req: NextRequest) {
 
   const isOnDashboard = pathname.startsWith("/dashboard");
   const isOnAdmin = pathname.startsWith("/admin");
+  const isOnProjectManagement = pathname.startsWith("/project-management");
   const isOnPending = pathname.startsWith("/auth/pending-approval");
 
   // Logged in but not approved → redirect to pending approval
@@ -125,7 +126,7 @@ export async function proxy(req: NextRequest) {
   }
 
   // Protected routes require authentication
-  if (isOnDashboard || isOnAdmin) {
+  if (isOnDashboard || isOnAdmin || isOnProjectManagement) {
     if (isLoggedIn) {
       console.log(`[Proxy] Authenticated access to ${pathname} - ALLOWED`);
       return NextResponse.next();
